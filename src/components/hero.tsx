@@ -18,9 +18,9 @@ export default function Hero() {
           </Link>
         </Badge>
 
-        <h1 className="mx-auto mt-6 max-w-xl font-medium text-4xl tracking-[-0.04em] sm:text-[2.75rem] md:text-6xl/[1.2]">
-          Ship better UI without&nbsp;the&nbsp;hassle
-        </h1>
+         <h1 className="mx-auto mt-6 max-w-xl font-heading font-medium text-4xl tracking-[-0.04em] sm:text-[2.75rem] md:text-6xl/[1.2]">
+           WHA Welcome
+         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-muted-foreground text-xl md:text-2xl/normal">
           Instead of starting from scratch every time, use thoughtfully designed
           blocks that give you a solid foundation for any UI.
