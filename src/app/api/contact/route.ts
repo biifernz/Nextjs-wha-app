@@ -1,46 +1,38 @@
+import { Resend } from 'resend';
 import { NextResponse } from 'next/server';
+import { contactSchema } from '@/lib/validations/contact';
 
-export async function POST(request: Request) {
+const resend = () => new Resend(process.env.RESEND_API_KEY);
+
+export async function POST(req: Request) {
   try {
-    const body = await request.json();
-    const { name, email, subject, message } = body;
+    const body = await req.json();
+    const result = contactSchema.safeParse(body);
 
-    if (!name || !email || !subject || !message) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      );
+    if (!result.success) {
+      return NextResponse.json({ 
+        success: false, 
+        error: result.error.issues[0].message 
+      }, { status: 400 });
     }
 
-    // Note: In a real environment, you would use a library like nodemailer or 
-    // a service like Resend, SendGrid, or Mailgun here.
-    // Since I don't have a real SMTP server configuration, I will log the data
-    // and return a success response.
-    
-    console.log('Contact Form Submission:', {
-      name,
-      email,
-      subject,
-      message,
+    const { name, email, message } = result.data;
+
+    await resend().emails.send({
+      from: 'Contact Form <onboarding@resend.dev>',
+      to: process.env.CONTACT_RECEIVER_EMAIL || 'admin@example.com',
+      subject: `New Contact Message from ${name}`,
+      text: `Name: ${name}\nEmail: ${email}\nMessage: ${message}`,
+      replyTo: email,
     });
 
-    // Example implementation with a hypothetical service:
-    // await resend.emails.send({
-    //   from: 'Contact Form <onboarding@resend.dev>',
-    //   to: process.env.CONTACT_EMAIL,
-    //   subject: `Contact Form: ${subject}`,
-    //   html: `<p><strong>From:</strong> ${name} (${email})</p><p>${message}</p>`,
-    // });
 
-    return NextResponse.json(
-      { message: 'Message sent successfully' },
-      { status: 200 }
-    );
+    return NextResponse.json({ success: true, data: {} });
   } catch (error) {
-    console.error('Contact API Error:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    console.error('Contact form error:', error);
+    return NextResponse.json({ 
+      success: false, 
+      error: 'เกิดข้อผิดพลาดในการส่งข้อความ กรุณาลองใหม่อีกครั้ง' 
+    }, { status: 500 });
   }
 }
