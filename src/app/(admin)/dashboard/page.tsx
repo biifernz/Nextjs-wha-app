@@ -1,9 +1,10 @@
 import { auth } from '@/lib/auth'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { Suspense } from 'react'
 import { DashboardClient } from './dashboard-client'
 
-export default async function AdminDashboardPage() {
+async function AdminDashboardContent() {
   const session = await auth.api.getSession({
     headers: await headers(),
   })
@@ -13,4 +14,12 @@ export default async function AdminDashboardPage() {
   }
 
   return <DashboardClient />
+}
+
+export default function AdminDashboardPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <AdminDashboardContent />
+    </Suspense>
+  )
 }
