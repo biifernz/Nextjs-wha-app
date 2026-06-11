@@ -8,6 +8,8 @@ import {
   useFormContext,
   Path,
   FormProvider,
+  ControllerRenderProps,
+  FieldError,
 } from "react-hook-form"
 
 import {
@@ -31,7 +33,7 @@ const useFormFieldContext = () => {
 const Form = ({
   children,
   ...props
-}: any) => {
+}: React.ComponentProps<typeof FormProvider>) => {
   return (
     <FormProvider {...props}>
       {children}
@@ -39,7 +41,7 @@ const Form = ({
   )
 }
 
-const FormField = <TFieldValues extends FieldValues = any, TName extends Path<TFieldValues> = any>(
+const FormField = <TFieldValues extends FieldValues = FieldValues, TName extends Path<TFieldValues> = Path<TFieldValues>>(
   {
     control,
     name,
@@ -47,7 +49,7 @@ const FormField = <TFieldValues extends FieldValues = any, TName extends Path<TF
   }: {
     control: Control<TFieldValues>
     name: TName
-    render: (field: any) => React.ReactElement
+    render: (field: ControllerRenderProps<TFieldValues, TName>) => React.ReactElement
   }
 ) => {
   return (
@@ -98,8 +100,8 @@ const FormLabel = React.forwardRef<
 FormLabel.displayName = "FormLabel"
 
 const FormControl = React.forwardRef<
-  any,
-  React.HTMLAttributes<any>
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => {
   return (
     <div
@@ -117,7 +119,7 @@ const FormMessage = React.forwardRef<
 >(({ className, ...props }, ref) => {
   const { name } = useFormFieldContext()
   const context = useFormContext()
-  const error = context?.formState?.errors[name] as any
+  const error = context?.formState?.errors[name] as FieldError | undefined
 
   if (!error) return null
 
