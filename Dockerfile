@@ -21,6 +21,10 @@ COPY --from=deps /app/node_modules ./node_modules
 # คัดลอก source code ทั้งหมด
 COPY . .
 
+# ตั้งค่า Dummy DATABASE_URL สำหรับ Prisma build ตรวจสอบความถูกต้องของ Env ตอนที่ build
+ARG DATABASE_URL = mysql://build:build@localhost:3306/build
+ENV DATABASE_URL=${DATABASE_URL}
+
 # Generate Prisma Client (v7 ใช้ driver adapter)
 RUN npx prisma generate
 
