@@ -81,7 +81,7 @@ function RevenueChart({ data, loading }: RevenueChartProps) {
                 tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}k`}
               />
               <Tooltip
-                formatter={(value: number) => [formatTHB(value), 'รายได้']}
+                formatter={(value: any) => [formatTHB(Number(value) || 0), 'รายได้']}
                 contentStyle={{
                   background: 'var(--background)',
                   border: '1px solid var(--border)',
